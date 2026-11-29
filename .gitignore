@@ -1,0 +1,4 @@
+/.env
+/var/
+
+.DS_Store

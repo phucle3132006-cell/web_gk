@@ -1,0 +1,44 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: ${WEB_DOCKERFILE:-Dockerfile}
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: on-failure
+    environment:
+      DB_DSN: "pgsql:host=db;port=5432;dbname=classroom"
+      DB_USER: classroom
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      REDIS_HOST: cache
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_MODE: ${MAIL_MODE:-smtp}
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: classroom
+      POSTGRES_USER: classroom
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - classroom-db:/var/lib/postgresql/data
+      - ./database/migrations/001_initial.sql:/docker-entrypoint-initdb.d/001_initial.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "classroom", "-d", "classroom"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  cache:
+    image: redis:7-alpine
+volumes:
+  classroom-db:
