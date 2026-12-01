@@ -64,6 +64,19 @@ PostgreSQL tự chạy database/migrations/001_initial.sql khi tạo database vo
 
 Sau khi PostgreSQL sẵn sàng, nạp tài khoản và thông báo demo (thư mục database/ phải có file seed_demo.sql):
 docker compose exec -T db psql -v ON_ERROR_STOP=1 -U classroom -d classroom < database/seed_demo.sql
+
+Windows PowerShell 5.1:
+```powershell
+$previousOutputEncoding = $OutputEncoding
+try {
+    $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+    Get-Content -Raw -Encoding UTF8 .\database\seed_demo.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U classroom -d classroom
+    if ($LASTEXITCODE -ne 0) { throw "Demo seed failed." }
+} finally {
+    $OutputEncoding = $previousOutputEncoding
+}
+```
+
 Script dữ liệu mẫu được thiết kế không xóa dữ liệu hiện có và tránh tạo trùng các bản ghi demo khi chạy lại trong trạng thái chưa bị chỉnh sửa.
 
 Tài khoản chỉ dành cho môi trường demo cục bộ:
