@@ -48,27 +48,41 @@ Yêu cầu
 - Cổng 8000 trên máy chưa bị chương trình khác sử dụng.
 - Terminal ở đúng thư mục dự án, nơi chứa file compose.yaml.
 
-### Bước 1 – Cấu hình môi trường
+### Bước 1 — Cấu hình môi trường và gửi OTP qua Gmail
 
-Trên macOS/Linux:
+Đặt file **`.env` cùng thư mục với `compose.yaml`**. Nếu đã nhận file cấu hình riêng cho buổi chấm, hãy dùng file đó và giữ đúng tên `.env`. Nếu chưa có, tạo từ mẫu.
+
+**macOS / Linux**
 
 ```bash
-cd /duong-dan-den/web_gk
 cp .env.example .env
 ```
 
-Trên Windows PowerShell, dùng Copy-Item .env.example .env thay cho cp nếu cần.
+**Windows PowerShell**
 
-Mở .env và cấu hình tối thiểu như sau:
-
-```dotenv
-DB_PASSWORD=replace_with_a_strong_local_password
-MAIL_MODE=local
-SMTP_USER=
-SMTP_PASSWORD=
+```powershell
+Copy-Item .env.example .env
 ```
 
-Quan trọng: .env.example mặc định đặt MAIL_MODE=smtp. Để chạy demo mà không cấu hình Gmail SMTP, hãy đổi MAIL_MODE=local trong .env. Tuyệt đối không commit .env, mật khẩu thật hoặc mã OTP.
+Mở `.env` và điền các giá trị sau. Đây là cấu hình mẫu để chạy chức năng quên mật khẩu bằng Gmail thật.
+
+```dotenv
+DB_PASSWORD=your_local_database_password
+MAIL_MODE=smtp
+SMTP_USER=your_sender@gmail.com
+SMTP_PASSWORD=your_google_app_password
+```
+
+- `DB_PASSWORD` là mật khẩu PostgreSQL. Nếu máy đã có volume PostgreSQL của dự án, dùng mật khẩu đã đặt khi khởi tạo database đó.
+- `SMTP_USER` là Gmail **gửi OTP**. Nếu tự cấu hình, bật xác minh hai bước và tạo [mật khẩu ứng dụng Google](https://myaccount.google.com/apppasswords) cho chính Gmail này.
+- `SMTP_PASSWORD` là mật khẩu ứng dụng Google, viết liền 16 ký tự. Điền trực tiếp trong `.env` và giữ thông tin này ngoài Git.
+- Gmail **nhận OTP** là địa chỉ thật được đăng ký cho tài khoản trên web.
+
+Nếu sửa cấu hình gửi thư sau khi hệ thống đã chạy, tạo lại container web để nạp biến mới.
+
+```bash
+docker compose up -d --no-deps --force-recreate web
+```
 
 ### Bước 2 – Khởi chạy
 
@@ -125,11 +139,11 @@ Tài khoản chỉ dành cho môi trường demo cục bộ:
 
 Lớp demo: Lớp Demo Docker, mã tham gia 24680, gồm 2 học sinh và 3 thông báo. Tài khoản giáo viên thấy 3 thông báo; học sinh 1 thấy 2 thông báo chung và 1 thông báo riêng; học sinh 2 chỉ thấy 2 thông báo chung. Trên form đăng nhập, chọn đúng vai trò giáo viên/học sinh.
 
-Khi chạy với MAIL_MODE=local, mã xác thực thử nghiệm được ghi vào file trong container; có thể kiểm tra sau khi kích hoạt luồng gửi mã:
+### Bước 4 — Kiểm tra quên mật khẩu qua Gmail
 
-```bash
-docker compose exec web cat /app/var/mail.log
-```
+Đăng ký một tài khoản web bằng Gmail thật mà bạn mở được hộp thư. Ở trang đăng nhập, chọn **Quên mật khẩu**, nhập đúng Gmail đã đăng ký rồi bấm **Gửi mã**. Mở hộp thư đến hoặc thư rác, lấy mã 4 chữ số và nhập trong vòng 60 giây. Sau khi xác nhận, đặt mật khẩu mới rồi đăng nhập lại.
+
+Các tài khoản seed ở trên dùng để demo lớp và thông báo. Khi kiểm tra thư gửi thật, dùng tài khoản đăng ký bằng Gmail bạn có thể truy cập.
 
 ## 3. Chức năng nên kiểm tra trước khi bàn giao
 
